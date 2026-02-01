@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>SVG Draw</title>
+  <style>
+    #box {
+      border: 2px solid blue ;
+    }
+  </style>
+</head>
+<body>
+
+<h3>Draw Here</h3>
+
+<svg id="box" width="600" height="350"></svg>
+
+<script>
+  const svgBox = document.getElementById("box");
+  console.log(svgBox); // 👈 IMPORTANT
+
+  let isActive = false;
+  let line = null;
+
+  svgBox.addEventListener("mousedown", startDraw);
+  svgBox.addEventListener("mousemove", drawMove);
+  svgBox.addEventListener("mouseup", stopDraw);
+  svgBox.addEventListener("mouseleave", stopDraw);
+
+  function startDraw(e) {
+    isActive = true;
+
+    line = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+    line.setAttribute("fill", "none");
+    line.setAttribute("stroke", "black");
+    line.setAttribute("stroke-width", "2");
+
+    const p = getPoint(e);
+    line.setAttribute("points", p.x + "," + p.y);
+
+    svgBox.appendChild(line);
+  }
+
+  function drawMove(e) {
+    if (!isActive) return;
+
+    const p = getPoint(e);
+    const old = line.getAttribute("points");
+    line.setAttribute("points", old + " " + p.x + "," + p.y);
+  }
+
+  function stopDraw() {
+    isActive = false;
+  }
+
+  function getPoint(e) {
+    const rect = svgBox.getBoundingClientRect();
+    return {
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top
+    };
+  }
+</script>
+
+</body>
+</html>
